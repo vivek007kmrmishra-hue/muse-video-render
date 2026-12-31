@@ -54,6 +54,11 @@ jobs:
           npm install-scripts approve esbuild 2>/dev/null || true
           node node_modules/esbuild/install.js || true
           npx esbuild --version
+          # Headless display + Mesa GL libs so Chromium can create a
+          # WebGL2 context on the GPU-less runner (fallback path).
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libegl1 libgl1-mesa-dri libgbm1 libasound2t64 || \
+            sudo apt-get install -y -qq xvfb libegl1 libgl1-mesa-dri libgbm1 libasound2
       - name: Render my chunk
         env:
           TOTAL: ${{ needs.prepare.outputs.total }}
@@ -70,8 +75,24 @@ jobs:
           echo "Chunk $IDX frames $START-$END"
           MUTE_FLAG=""
           if [ "$MUTED" = "true" ]; then MUTE_FLAG="--muted"; fi
-          time npx remotion render "$ENTRY" "$COMP" "out/chunk-$IDX.mp4" \
-            --frames=$START-$END --gl=swiftshader --concurrency=2 $MUTE_FLAG
+          # WebGL fix: --gl=swiftshader cannot create a WebGL2 context for
+          # Three.js on GPU-less Actions runners ("THREE.WebGLRenderer:
+          # Error creating WebGL context"). Remotion docs recommend
+          # --gl=swangle (ANGLE + SwiftShader, same as Lambda) when there
+          # is no GPU. Fallbacks: angle-egl under Xvfb, then swiftshader.
+          render_with() {
+            echo "Trying GL backend: $1"
+            rm -f "out/chunk-$IDX.mp4"
+            if [ "$1" = "angle-egl" ]; then
+              xvfb-run -a -s "-screen 0 1280x1024x24" \
+                npx remotion render "$ENTRY" "$COMP" "out/chunk-$IDX.mp4" \
+                --frames=$START-$END --gl=angle-egl --concurrency=2 $MUTE_FLAG
+            else
+              npx remotion render "$ENTRY" "$COMP" "out/chunk-$IDX.mp4" \
+                --frames=$START-$END --gl="$1" --concurrency=2 $MUTE_FLAG
+            fi
+          }
+          time render_with swangle || time render_with angle-egl || time render_with swiftshader
           ls -lh out/
       - uses: actions/upload-artifact@v4
         with:
