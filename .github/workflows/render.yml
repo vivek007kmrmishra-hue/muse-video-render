@@ -1,0 +1,100 @@
+name: Render video (chunked)
+# Push render-request.json (or any code change) -> renders in parallel chunks
+# on free public-repo minutes, stitches, uploads final-video artifact.
+# muted=true renders video only; narration/music are muxed locally after download.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.req.outputs.matrix }}
+      entry: ${{ steps.req.outputs.entry }}
+      composition: ${{ steps.req.outputs.composition }}
+      total: ${{ steps.req.outputs.total }}
+      chunks: ${{ steps.req.outputs.chunks }}
+      muted: ${{ steps.req.outputs.muted }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: req
+        run: |
+          ENTRY=$(jq -r '.entry // "src/train-index-v3.ts"' render-request.json)
+          COMP=$(jq -r '.composition // "TrainDemoV3"' render-request.json)
+          TOTAL=$(jq -r '.total_frames // 150' render-request.json)
+          CHUNKS=$(jq -r '.chunks // 10' render-request.json)
+          MUTED=$(jq -r 'if .muted == false then "false" else "true" end' render-request.json)
+          MATRIX=$(seq 0 $((CHUNKS-1)) | jq -cs .)
+          echo "entry=$ENTRY" >> "$GITHUB_OUTPUT"
+          echo "composition=$COMP" >> "$GITHUB_OUTPUT"
+          echo "total=$TOTAL" >> "$GITHUB_OUTPUT"
+          echo "chunks=$CHUNKS" >> "$GITHUB_OUTPUT"
+          echo "muted=$MUTED" >> "$GITHUB_OUTPUT"
+          echo "matrix=$MATRIX" >> "$GITHUB_OUTPUT"
+          echo "Rendering $COMP from $ENTRY: $TOTAL frames in $CHUNKS chunks, muted=$MUTED"
+  render-chunk:
+    needs: prepare
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        chunk: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - name: Install deps
+        run: |
+          npm ci --no-audit --no-fund
+          npm install-scripts approve esbuild 2>/dev/null || true
+          node node_modules/esbuild/install.js || true
+          npx esbuild --version
+      - name: Render my chunk
+        env:
+          TOTAL: ${{ needs.prepare.outputs.total }}
+          CHUNKS: ${{ needs.prepare.outputs.chunks }}
+          IDX: ${{ matrix.chunk }}
+          ENTRY: ${{ needs.prepare.outputs.entry }}
+          COMP: ${{ needs.prepare.outputs.composition }}
+          MUTED: ${{ needs.prepare.outputs.muted }}
+        run: |
+          PER=$(( (TOTAL + CHUNKS - 1) / CHUNKS ))
+          START=$(( IDX * PER ))
+          END=$(( START + PER - 1 ))
+          if [ $END -ge $TOTAL ]; then END=$(( TOTAL - 1 )); fi
+          echo "Chunk $IDX frames $START-$END"
+          MUTE_FLAG=""
+          if [ "$MUTED" = "true" ]; then MUTE_FLAG="--muted"; fi
+          time npx remotion render "$ENTRY" "$COMP" "out/chunk-$IDX.mp4" \
+            --frames=$START-$END --gl=swiftshader --concurrency=2 $MUTE_FLAG
+          ls -lh out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: chunk-${{ matrix.chunk }}
+          path: out/chunk-${{ matrix.chunk }}.mp4
+          retention-days: 7
+  stitch:
+    needs: [prepare, render-chunk]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: chunk-*
+          merge-multiple: true
+          path: chunks
+      - name: Join chunks with ffmpeg
+        run: |
+          ls chunks | sort -V | sed 's|^|file chunks/|' > list.txt
+          cat list.txt
+          ffmpeg -y -f concat -safe 0 -i list.txt -c copy final-video.mp4
+          ffprobe -v error -show_entries format=duration,size -show_entries stream=width,height,r_frame_rate,nb_frames final-video.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: final-video
+          path: final-video.mp4
+          retention-days: 14
