@@ -110,6 +110,9 @@ jobs:
           path: chunks
       - name: Join chunks with ffmpeg
         run: |
+          # ffmpeg/ffprobe are not preinstalled on current runners
+          # (stitch failed exit 127 = command not found).
+          command -v ffmpeg >/dev/null || { sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg; }
           ls chunks | sort -V | sed 's|^|file chunks/|' > list.txt
           cat list.txt
           ffmpeg -y -f concat -safe 0 -i list.txt -c copy final-video.mp4
