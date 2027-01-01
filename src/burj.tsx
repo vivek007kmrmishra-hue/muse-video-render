@@ -21,18 +21,18 @@ const clamp01 = (v: number) => Math.max(0, Math.min(1, v));
 
 // camera keys [t, pos, look, fov] synced to narration word timings
 const KEYS: [number, [number, number, number], [number, number, number], number][] = [
-  [0, [14.5, 833.5, 12.5], [0, 828.7, 0], 42], [3.6, [13.0, 833.0, 11.2], [0, 828.7, 0], 42],
-  [4.3, [13.5, 827.5, 11.6], [0, 828.4, 0], 44], [7.2, [12.0, 828.0, 10.4], [0, 828.5, 0], 44],
-  [7.5, [560, 540, 830], [0, 360, 60], 50], [13, [525, 525, 780], [0, 360, 60], 50],
-  [13.3, [50, 790, 86], [0, 798, 0], 48], [15.8, [44, 794, 76], [0, 800, 0], 48],
-  [16.1, [500, 330, 760], [0, 370, 50], 50], [19, [470, 340, 720], [0, 370, 50], 50],
-  [19.4, [60, 1330, 430], [0, 260, 0], 50], [23.8, [40, 1260, 400], [0, 260, 0], 50],
-  [24.8, [510, 495, 660], [0, 330, 0], 50], [31.5, [480, 480, 620], [0, 330, 0], 50],
-  [32, [315, 585, 455], [0, 470, 0], 48], [37, [285, 565, 420], [0, 465, 0], 48],
-  [37.5, [395, 625, 520], [0, 510, 0], 50], [43.5, [370, 610, 490], [0, 505, 0], 50],
-  [44.2, [92, -6, 348], [0, -56, 0], 50], [50, [80, -12, 326], [0, -58, 0], 50],
-  [50.7, [14.5, 833.5, 12.5], [0, 828.7, 0], 42], [54.8, [13.0, 833.0, 11.2], [0, 828.7, 0], 42],
-  [55.4, [545, 530, 815], [0, 360, 60], 50], [60.3, [510, 540, 765], [0, 365, 60], 50],
+  [0, [6.8, 829.4, 5.8], [0, 829.5, 0], 40], [3.6, [6.0, 829.7, 5.1], [0, 829.5, 0], 40],
+  [4.3, [9.2, 826.9, 7.8], [0, 828.8, 0], 42], [7.2, [8.0, 827.5, 6.8], [0, 828.9, 0], 42],
+  [7.5, [430, 470, 640], [0, 380, 40], 48], [13, [395, 455, 590], [0, 385, 40], 48],
+  [13.3, [11, 824.5, 9.5], [0, 828.9, 0], 44], [15.8, [9, 825.5, 7.8], [0, 829.0, 0], 44],
+  [16.1, [390, 300, 590], [0, 380, 30], 48], [19, [360, 310, 545], [0, 380, 30], 48],
+  [19.4, [40, 1080, 340], [0, 300, 0], 48], [23.8, [25, 1010, 315], [0, 300, 0], 48],
+  [24.8, [400, 430, 520], [0, 340, 0], 48], [31.5, [370, 420, 485], [0, 340, 0], 48],
+  [32, [235, 520, 340], [0, 460, 0], 46], [37, [210, 505, 310], [0, 455, 0], 46],
+  [37.5, [300, 560, 400], [0, 500, 0], 48], [43.5, [275, 545, 370], [0, 495, 0], 48],
+  [44.2, [70, -2, 275], [0, -62, 0], 48], [50, [60, -8, 255], [0, -64, 0], 48],
+  [50.7, [6.8, 829.4, 5.8], [0, 829.5, 0], 40], [54.8, [6.0, 829.7, 5.1], [0, 829.5, 0], 40],
+  [55.4, [420, 460, 630], [0, 380, 40], 48], [60.3, [385, 475, 585], [0, 385, 40], 48],
 ];
 function camAt(t: number) {
   let i = 0; while (i < KEYS.length - 2 && t > KEYS[i + 1][0]) i++;
@@ -44,16 +44,6 @@ function camAt(t: number) {
   };
 }
 
-const Arrow: React.FC<{p: [number, number, number]; yaw?: number; c?: string; s?: number; pitch?: number}> =
-  ({p, yaw = 0, c = '#f06400', s = 1, pitch = 0}) => (
-    <group position={p} rotation={[pitch, yaw, 0]} scale={s}>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, -0.75]} castShadow>
-        <cylinderGeometry args={[0.17, 0.17, 1.7, 12]} />
-        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.35} roughness={0.45} /></mesh>
-      <mesh rotation={[Math.PI / 2, 0, 0]} position={[0, 0, 0.6]} castShadow>
-        <coneGeometry args={[0.48, 1.0, 14]} />
-        <meshStandardMaterial color={c} emissive={c} emissiveIntensity={0.35} roughness={0.45} /></mesh>
-    </group>);
 const Box: React.FC<{p: [number, number, number]; s: [number, number, number]; c: string; r?: [number, number, number]; rough?: number; metal?: number; op?: number; map?: THREE.Texture}> =
   ({p, s, c, r, rough = 0.85, metal = 0, op = 1, map}) => (
     <mesh position={p} rotation={r} castShadow receiveShadow><boxGeometry args={s} />
@@ -264,6 +254,93 @@ function pilePositions(): [number, number][] {
   return out;
 }
 
+
+// ---- Real science through animation: flowing wind particles, no arrows ----
+// Particles stream in from windward side, deflect around tower body,
+// split around Y lobes, break into scattered vortices above setbacks.
+const WindFlow: React.FC<{t: number; mode: 'hit'|'split'|'break'|'calm'; topY?: number}> = ({t, mode}) => {
+  const N = 420;
+  const geo = useMemo(() => {
+    const pos = new Float32Array(N * 6);
+    const col = new Float32Array(N * 6);
+    const g = new THREE.BufferGeometry();
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3));
+    return g;
+  }, []);
+  useEffect(() => {
+    const pos = (geo.attributes.position as THREE.BufferAttribute).array as Float32Array;
+    const col = (geo.attributes.color as THREE.BufferAttribute).array as Float32Array;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 % 10000) / 10000;
+      const lane = (i % 28) / 27;              // vertical lanes
+      const y0 = 90 + lane * 700;
+      const speed = 0.055 + seed * 0.05;
+      let u = (seed + t * speed) % 1;           // travel 0..1 windward -> leeward
+      let x = -520 + u * 1040;
+      let z = ((i * 37) % 100) / 100 * 360 - 180;
+      let y = y0 + Math.sin(t * 2 + i) * 6;
+      const hw = halfWidth(Math.min(y, 820)) + 26;
+      const d = Math.hypot(x, z);
+      // deflect around tower body
+      if (d < hw + 90 && Math.abs(x) < hw + 90) {
+        const push = (1 - Math.max(0, d - hw) / 90);
+        z += Math.sign(z || 1) * push * push * 95;
+        y += push * 14;
+        x -= push * 18; // slow at face
+      }
+      if (mode === 'split') {
+        // stream splits into three channels around Y lobes
+        const ch = (i % 3) - 1;
+        if (x > -140 && x < 260) z += ch * 55 * Math.sin(Math.min(1, Math.max(0, (x + 140) / 400)) * Math.PI);
+      }
+      if (mode === 'break' && x > -60) {
+        // vortex shedding breaks: scatter + swirl, rhythm destroyed at setbacks
+        const b = Math.min(1, (x + 60) / 260);
+        const sw = t * (3 + seed * 4) + i * 1.7;
+        y += Math.sin(sw) * 46 * b; z += Math.cos(sw * 0.9) * 52 * b;
+        x += Math.sin(sw * 0.6) * 22 * b;
+      }
+      if (mode === 'calm') { y += Math.sin(t * 1.2 + i) * 10; }
+      const trail = mode === 'break' && x > 0 ? 9 : 26;
+      const j = i * 6;
+      pos[j] = x - trail; pos[j + 1] = y; pos[j + 2] = z;
+      pos[j + 3] = x; pos[j + 4] = y; pos[j + 5] = z;
+      const warm = mode === 'hit' ? 1 : 0.85;
+      col[j] = 0.75 * warm; col[j + 1] = 0.88; col[j + 2] = 1.0;
+      col[j + 3] = 1.0; col[j + 4] = 0.97; col[j + 5] = 0.9;
+    }
+    geo.attributes.position.needsUpdate = true;
+    geo.attributes.color.needsUpdate = true;
+  });
+  return <lineSegments geometry={geo}>
+    <lineBasicMaterial vertexColors transparent opacity={0.75} depthWrite={false} /></lineSegments>;
+};
+// Force pulses travelling through Y wings: windward wing -> core -> other wings
+const YForce: React.FC<{t: number}> = ({t}) => (
+  <group>{WING_ANGLES.map((a, k) => (
+    <group key={k}>{Array.from({length: 7}, (_, i) => {
+      const u = (i / 7 + t * 0.22) % 1;
+      const r = k === 0 ? 46 - u * 38 : 8 + u * 38;
+      const y = 330 + Math.sin(u * Math.PI) * 26;
+      return <mesh key={i} position={[Math.cos(a) * r, y, Math.sin(a) * r]}>
+        <sphereGeometry args={[8.5 - Math.abs(u - 0.5) * 5, 14, 12]} />
+        <meshStandardMaterial color="#ffd27a" emissive="#ff9a1f" emissiveIntensity={1.6} roughness={0.3} transparent opacity={0.92} /></mesh>;
+    })}</group>))}
+    <mesh position={[0, 340, 0]}><sphereGeometry args={[15 + Math.sin(t * 5) * 3, 20, 16]} />
+      <meshStandardMaterial color="#ffe2a8" emissive="#ff9a1f" emissiveIntensity={1.1} transparent opacity={0.75} roughness={0.3} /></mesh>
+  </group>);
+// Vortex rings shedding alternately at setback heights, breaking apart
+const Vortices: React.FC<{t: number}> = ({t}) => (
+  <group>{[400, 495, 585].map((y, k) => Array.from({length: 4}, (_, i) => {
+    const u = (i / 4 + t * 0.16 + k * 0.23) % 1;
+    const side = (i + k) % 2 === 0 ? 1 : -1;
+    return <mesh key={k + '-' + i} position={[40 + u * 330, y + Math.sin(u * 9 + k) * 22, side * (55 + u * 95)]}
+      rotation={[Math.PI / 2.4, 0, u * 6]} scale={1 + u * 2.4}>
+      <torusGeometry args={[17, 2.6, 8, 36]} />
+      <meshStandardMaterial color="#ffffff" transparent opacity={0.5 * (1 - u)} roughness={0.4} depthWrite={false} /></mesh>;
+  }))}</group>);
+
 type Assets = {hero: THREE.Object3D; heroAnims: THREE.AnimationClip[]; palm: THREE.Object3D; burj: THREE.Object3D};
 const Scene: React.FC<{assets: Assets}> = ({assets}) => {
   const frame = useCurrentFrame(); const {fps} = useVideoConfig(); const t = frame / fps;
@@ -348,9 +425,9 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
         const mats = Array.isArray(x.material) ? x.material : [x.material];
         mats.forEach((m: any) => {
           if (!m) return;
-          m.envMapIntensity = 1.35;
-          if (m.name === 'Vitres') { m.roughness = 0.28; m.metalness = 0.55; m.color?.set('#7fa6bd'); }
-          if (m.name === 'Rebord') { m.roughness = 0.32; m.metalness = 0.7; m.color?.set('#e8eef2'); }
+          m.envMapIntensity = 1.8;
+          if (m.name === 'Vitres') { m.roughness = 0.12; m.metalness = 0.75; m.color?.set('#6f9db8'); }
+          if (m.name === 'Rebord') { m.roughness = 0.18; m.metalness = 0.9; m.color?.set('#f4e8d8'); }
         });
       }
     });
@@ -399,18 +476,30 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
   const windBeat = (t >= 7.5 && t < 13) || (t >= 13.3 && t < 15.8) || wingsBeat || confusedBeat || finalBeat;
 
   return <>
-    <color attach="background" args={['#5ea9dd']} />
-    <fog attach="fog" args={['#bcd9ec', 1400, 3400]} />
-    <hemisphereLight args={['#dff1fc', '#c9b18a', 0.85]} />
+    <color attach="background" args={['#f2c184']} />
+    {/* golden-hour sky dome: warm horizon -> soft blue zenith */}
+    <mesh position={[0, 300, 0]} renderOrder={-10}>
+      <sphereGeometry args={[2900, 32, 20]} />
+      <shaderMaterial side={THREE.BackSide} depthWrite={false} fog={false}
+        vertexShader={'varying vec3 vP; void main(){ vP=position; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0); }'}
+        fragmentShader={'varying vec3 vP; void main(){ float h=clamp(normalize(vP).y*0.5+0.5,0.0,1.0); vec3 hor=vec3(1.0,0.62,0.30); vec3 mid=vec3(0.93,0.72,0.50); vec3 top=vec3(0.30,0.52,0.78); vec3 c=h<0.50?mix(hor,mid,smoothstep(0.34,0.50,h)):mix(mid,top,smoothstep(0.50,0.78,h)); gl_FragColor=vec4(c,1.0); }'} />
+    </mesh>
+    {/* low warm sun disc + halo, same side as key light */}
+    <mesh position={[-1500, 760, 560]}><sphereGeometry args={[95, 24, 18]} />
+      <meshBasicMaterial color="#fff3cf" fog={false} /></mesh>
+    <mesh position={[-1500, 760, 560]}><sphereGeometry args={[230, 24, 18]} />
+      <meshBasicMaterial color="#ffb066" transparent opacity={0.28} depthWrite={false} fog={false} /></mesh>
+    <fog attach="fog" args={['#f0c491', 650, 2800]} />
+    <hemisphereLight args={['#ffcf9e', '#7a5c38', 0.95]} />
     <ambientLight intensity={0.08} />
-    <directionalLight position={[-750, 1050, 520]} intensity={2.7} color="#fff0d4" castShadow
+    <directionalLight position={[-1100, 620, 420]} intensity={4.3} color="#ff8f3d" castShadow
       shadow-mapSize={[2048, 2048]} shadow-radius={4} shadow-bias={-0.0004} shadow-normalBias={0.6}
       shadow-camera-left={-520} shadow-camera-right={520} shadow-camera-top={900} shadow-camera-bottom={-120}
       shadow-camera-near={100} shadow-camera-far={3200} />
-    <directionalLight position={[700, 500, 800]} intensity={0.35} color="#cfe6f7" />
+    <directionalLight position={[700, 500, 800]} intensity={0.45} color="#bcd8ee" />
     {/* clouds */}
     {clouds.map((c, i) => (
-      <group key={'cl' + i} position={c.p}>
+      <group key={'cl' + i} position={[c.p[0] + ((t * 9 + i * 140) % 500) - 250, c.p[1], c.p[2]]}>
         {/* layered soft puffs: wide flat base + smaller bright tops, low opacity */}
         {Array.from({length: 11}, (_, j) => {
           const fx = ((j * 37 + i * 13) % 100) / 100 - 0.5;
@@ -421,8 +510,8 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
             <mesh key={j} position={[fx * c.s * 2.1, lift + (j % 2) * c.s * 0.05, fz * c.s * 0.8]}
               scale={[1.35, 0.52, 0.9]}>
               <sphereGeometry args={[r, 20, 14]} />
-              <meshStandardMaterial color={j % 3 === 0 ? '#ffffff' : '#eef6fb'} roughness={1}
-                transparent opacity={0.62} depthWrite={false} /></mesh>);
+              <meshStandardMaterial color={j % 3 === 0 ? '#fff6e6' : '#ffe3c2'} roughness={1} emissive="#ffcf9e" emissiveIntensity={0.10}
+                transparent opacity={0.42} depthWrite={false} /></mesh>);
         })}
       </group>))}
 
@@ -461,6 +550,11 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
     {[0, 1, 2].map((i) => <React.Fragment key={'fc' + i}>{tube([
       new THREE.Vector3(-105 + i * 45, 1, 240), new THREE.Vector3(-105 + i * 45, 95 - i * 14, 240),
       new THREE.Vector3(-97 + i * 45, 1, 248)], 2.0, '#f2fbff', 0.18, 0.9)}</React.Fragment>)}
+    {/* rippling fountain water: expanding rings */}
+    {Array.from({length: 9}, (_, i) => { const u = (t * 0.22 + i / 9) % 1;
+      return <mesh key={'ripple' + i} rotation={[-Math.PI / 2, 0, 0]} position={[-60, 0.9 + i * 0.02, 225]} scale={[1.65, 1.05, 1]}>
+        <ringGeometry args={[18 + u * 135, 20 + u * 135, 48]} />
+        <meshBasicMaterial color="#eafcff" transparent opacity={0.4 * (1 - u)} depthWrite={false} /></mesh>; })}
     {/* fountain dark rings in turquoise lake (reference circles) */}
     {[[-215,300,38],[-145,350,30],[-65,380,24],[25,390,18],[-255,235,27]].map(([x,z,r],i)=>(
       <mesh key={'fring'+i} rotation={[-Math.PI/2,0,0]} position={[x,0.8,z]}>
@@ -562,7 +656,7 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
       </group>); })}
     {Array.from({length: 40}, (_, i) => { const a = i / 40 * Math.PI * 2; return (
       <Box key={'lane' + i} p={[Math.cos(a) * 428, 0.7, 30 + Math.sin(a) * 428]} s={[16, 0.4, 2.2]} c="#f2f2f2" r={[0, -a, 0]} />); })}
-    {Array.from({length: 30}, (_, i) => { const a = i / 30 * Math.PI * 2 + 0.1; return (
+    {Array.from({length: 30}, (_, i) => { const a = i / 30 * Math.PI * 2 + 0.1 + t * (i % 2 ? 0.045 : -0.038); return (
       <group key={'car' + i} position={[Math.cos(a) * (418 + (i % 2) * 20), 0, 30 + Math.sin(a) * (418 + (i % 2) * 20)]} rotation={[0, -a, 0]}>
         <Box p={[0, 1.7, 0]} s={[8.4, 2.2, 3.8]} c={['#f0f0f0', '#c23b2e', '#2e5f8a', '#22262c', '#d8b13a'][i % 5]} rough={0.3} metal={0.6} />
         <Box p={[-0.4, 3.4, 0]} s={[4.4, 1.8, 3.4]} c="#22303c" rough={0.15} metal={0.5} />
@@ -579,11 +673,11 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
       <primitive object={burjModel} />
       {/* final section: straight cylinder only (no cone), flat top at exactly 828 m */}
       <mesh position={[0, 821, 0]} castShadow>
-        <cylinderGeometry args={[1.15, 1.15, 14, 28]} />
-        <meshStandardMaterial color="#c9d9e4" roughness={0.28} metalness={0.65} envMapIntensity={1.3} />
+        <cylinderGeometry args={[0.62, 0.62, 14, 28]} />
+        <meshStandardMaterial map={tipTex} color="#e8f1f7" roughness={0.14} metalness={0.7} envMapIntensity={1.6} />
       </mesh>
       <mesh position={[0, 827.6, 0]} rotation={[Math.PI / 2, 0, 0]}>
-        <torusGeometry args={[1.15, 0.14, 10, 36]} />
+        <torusGeometry args={[0.62, 0.09, 10, 36]} />
         <meshStandardMaterial color="#eef5f9" roughness={0.25} metalness={0.75} envMapIntensity={1.3} />
       </mesh>
     </group>
@@ -591,11 +685,17 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
     {setbackBeat && [240, 320, 400, 470, 530, 585].map((y) => (
       <mesh key={'sbring' + y} position={[0, y, 0]} rotation={[Math.PI / 2, 0, 0]}>
         <torusGeometry args={[halfWidth(y) * 1.02, 1.6, 8, 48]} />
-        <meshStandardMaterial color="#f06400" emissive="#f06400" emissiveIntensity={0.7} roughness={0.5} />
+        <meshStandardMaterial color="#ffe9c4" emissive="#ffb066" emissiveIntensity={0.55} roughness={0.5} />
       </mesh>))}
     {/* YOU standing right on the needle tip (828 m) */}
-    <group position={[topX, 828.02 + Math.abs(Math.sin(t * 2.2)) * 0.03, 0]} rotation={[0, Math.sin(t * 0.7) * 0.12, Math.sin(t * 2.1) * 0.035]} scale={[0.8, 1.18, 0.8]}>
+    <group position={[topX, 828.02 + Math.abs(Math.sin(t * 2.2)) * 0.03, 0]} rotation={[0, Math.sin(t * 0.7) * 0.12, Math.sin(t * 2.1) * 0.035]} scale={[0.66, 1.3, 0.66]}>
       <primitive object={hero} position={[0, 0, 0]} rotation={[0, 0.35, 0]} />
+      {/* shirt/scarf tail flapping in the wind */}
+      {Array.from({length: 5}, (_, i) => (
+        <mesh key={'flap' + i} position={[-0.28 - i * 0.16, 1.08 + Math.sin(t * 11 - i * 1.3) * 0.09 * (1 + i * 0.3), 0.05]}
+          rotation={[0, 0, Math.sin(t * 11 - i * 1.3) * 0.45]}>
+          <planeGeometry args={[0.2, 0.34 - i * 0.03]} />
+          <meshStandardMaterial color="#f2c230" side={THREE.DoubleSide} roughness={0.85} /></mesh>))}
     </group>
 
     {/* Y footprint glow for the top-down beat */}
@@ -603,32 +703,20 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
       {WING_ANGLES.map((a, k) => (
         <mesh key={k} position={[Math.cos(a) * 42, 0, Math.sin(a) * 42]} rotation={[-Math.PI / 2, 0, -a]}>
           <planeGeometry args={[118, 34]} />
-          <meshBasicMaterial color="#f06400" transparent opacity={0.68} depthWrite={false} /></mesh>))}
+          <meshBasicMaterial color="#ffb066" transparent opacity={0.42} depthWrite={false} /></mesh>))}
       <mesh rotation={[-Math.PI / 2, 0, 0]}>
         <circleGeometry args={[19, 6]} />
-        <meshBasicMaterial color="#f06400" transparent opacity={0.45} depthWrite={false} /></mesh>
+        <meshBasicMaterial color="#ffb066" transparent opacity={0.32} depthWrite={false} /></mesh>
     </group>}
 
-    {/* wind arrows + streamlines */}
-    {windBeat && !confusedBeat && <>
-      {[300, 470, 640].map((y, i) => (
-        <Arrow key={'wa' + i} p={[-215 - i * 25, y, 30 - i * 20]} yaw={Math.PI / 2} s={31} c="#f06400" />))}
-      {wingsBeat && WING_ANGLES.map((a, k) => (
-        <Arrow key={'wf' + k} p={[Math.cos(a) * 105, 330, Math.sin(a) * 105]} yaw={Math.PI / 2 - a + Math.PI} s={38} c="#e8a100" />))}
-    </>}
-    {(confusedBeat || finalBeat) && [380, 500, 615].map((y, i) => (
-      <React.Fragment key={'ws' + i}>{tube([
-        new THREE.Vector3(-330, y, 40 - i * 30), new THREE.Vector3(-150, y + 18, 55 - i * 30),
-        new THREE.Vector3(-40, y + 42, 95 - i * 26), new THREE.Vector3(90, y + 30, 40 - i * 34),
-        new THREE.Vector3(240, y + 58, -30 - i * 22), new THREE.Vector3(370, y + 88, -90 - i * 18)],
-        3.2, '#ffffff', 0.25, 0.85)}</React.Fragment>))}
-    {t >= 13.3 && t < 15.8 && <Arrow p={[-36, 806, 0]} yaw={Math.PI / 2} s={15} c="#e83c00" />}
-    {/* 1.5 m sway measure at the tip */}
-    {t >= 7.5 && t < 13 && <group>
-      {tube([new THREE.Vector3(0, 828, 0), new THREE.Vector3(0, 300, 0)], 0.8, '#ffffff', 0.2, 0.55)}
-      <Arrow p={[26, 824, 0]} yaw={Math.PI / 2} s={17} c="#e83c00" />
-      <Arrow p={[-26, 824, 0]} yaw={-Math.PI / 2} s={17} c="#e83c00" />
-    </group>}
+    {/* science shown by flowing wind itself — no arrows */}
+    {(windBeat || t < 7.5) && <WindFlow t={t} mode={confusedBeat ? 'break' : wingsBeat || yBeat ? 'split' : finalBeat ? 'calm' : 'hit'} />}
+    {(yBeat || wingsBeat) && <YForce t={t} />}
+    {(setbackBeat || confusedBeat) && <Vortices t={t} />}
+    {/* sway ghost: faint tower silhouette at opposite sway extreme = visible 1.5 m movement */}
+    {t >= 7.5 && t < 16.1 && <group rotation={[0, 0, -sway * 1.6]}>
+      <mesh position={[0, 500, 0]}><cylinderGeometry args={[9, 34, 1000, 20]} />
+        <meshBasicMaterial color="#ffffff" transparent opacity={0.13} depthWrite={false} /></mesh></group>}
 
     {/* ---- underground cutaway: raft + exactly 192 piles like roots ---- */}
     {pilesBeat && <group>
@@ -652,6 +740,13 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
           <cylinderGeometry args={[1.85, 1.25, 115, 8]} />
           <meshStandardMaterial color={i % 5 === 0 ? '#d98a4a' : '#b08968'} roughness={0.95}
             emissive="#f06400" emissiveIntensity={0.07} /></mesh>))}
+      {/* grip rings contracting around pile clusters = roots gripping earth */}
+      {piles.filter((_, i) => i % 16 === 0).map(([x, z], i) => {
+        const u = (t * 0.35 + i * 0.17) % 1;
+        return <mesh key={'grip' + i} position={[x, -38 - (i % 4) * 22, z]} rotation={[Math.PI / 2, 0, 0]}>
+          <torusGeometry args={[13 - u * 7, 1.1, 8, 32]} />
+          <meshStandardMaterial color="#ffd27a" emissive="#ff9a1f" emissiveIntensity={0.9} transparent opacity={0.85 * (1 - u * 0.5)} roughness={0.4} /></mesh>;
+      })}
       {/* root-glow tips */}
       {piles.filter((_, i) => i % 4 === 0).map(([x, z], i) => (
         <mesh key={'tip' + i} position={[x, -121.8, z]}>
@@ -661,10 +756,6 @@ const Scene: React.FC<{assets: Assets}> = ({assets}) => {
   </>;
 };
 
-const LABELS: [number, number, string][] = [
-  [7.5, 13, 'TOP MOVES ≈ 1.5 m'], [19.4, 24.8, 'Y SHAPE — THREE WINGS'],
-  [44.2, 50.7, '192 PILES UNDERGROUND'], [50.7, 55.4, '828 m ABOVE THE GROUND'],
-];
 export const BurjVideo: React.FC = () => {
   const frame = useCurrentFrame(); const {fps} = useVideoConfig(); const t = frame / fps;
   const [assets, setAssets] = useState<Assets | null>(null);
@@ -681,22 +772,18 @@ export const BurjVideo: React.FC = () => {
       setAssets({hero, heroAnims, palm, burj}); continueRender(handle);
     })();
   }, [handle]);
-  if (!assets) return <AbsoluteFill style={{background: '#79b7e2'}} />;
-  const label = LABELS.find(([a, b]) => t >= a && t < b);
+  if (!assets) return <AbsoluteFill style={{background: '#f2c184'}} />;
   return (
-    <AbsoluteFill style={{background: '#79b7e2'}}>
+    <AbsoluteFill style={{background: '#f2c184'}}>
       <ThreeCanvas width={720} height={1280} shadows gl={{antialias: false, powerPreference: 'high-performance'}}
         camera={{fov: 50, near: 0.5, far: 6000, position: [13, 833, 24]}}
         onCreated={({gl, scene}) => {
-          scene.environment = (window as any).__burjEnv; scene.environmentIntensity = 0.45;
-          gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.08;
+          scene.environment = (window as any).__burjEnv; scene.environmentIntensity = 0.65;
+          gl.toneMapping = THREE.ACESFilmicToneMapping; gl.toneMappingExposure = 1.06;
           gl.outputColorSpace = THREE.SRGBColorSpace; gl.shadowMap.type = THREE.PCFSoftShadowMap;
         }}>
         <Scene assets={assets} />
-        <EffectComposer><Bloom intensity={0.16} luminanceThreshold={0.9} /><Vignette darkness={0.22} offset={0.32} /><SMAA /></EffectComposer>
+        <EffectComposer><Bloom intensity={0.28} luminanceThreshold={0.9} /><Vignette darkness={0.22} offset={0.32} /><SMAA /></EffectComposer>
       </ThreeCanvas>
-      {label && <div style={{position: 'absolute', top: 64, width: '100%', textAlign: 'center',
-        fontFamily: 'Arial Black, Arial', fontSize: 40, letterSpacing: 1, color: '#fff',
-        textShadow: '0 3px 14px rgba(0,0,0,.65)'}}>{label[2]}</div>}
     </AbsoluteFill>);
 };
